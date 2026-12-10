@@ -1,0 +1,5 @@
+## Low-Latency Telemetry-Coupled Bitstream Framing for Next-Generation IETF Video Codecs
+
+Hiddenclouds Research proposes a deterministic bitstream packetization and congestion-adaptive framing specification designed for real-time machine perception and interactive WebRTC media pipelines. Unlike conventional GOP-bound streaming profiles optimized strictly for human playback, our framing scheme aligns slice boundaries with cryptographically signed sensor and optical calibration metadata so downstream inference nodes can decode and segment sub-frame regions immediately upon packet arrival.
+
+The protocol integrates zero-copy forward error correction and adaptive quantization signaling over standard RTP/RTCP and WebTransport channels, maintaining uninterrupted visual fidelity across symmetric NAT relays and lossy last-mile links. Reference implementations demonstrate significant reductions in end-to-end glass-to-inference latency alongside full backward compatibility with existing browser media stacks and hardware encoder pipelines. [Access full paper.](http://portal.hiddenclouds.io)
