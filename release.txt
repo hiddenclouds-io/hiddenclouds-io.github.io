@@ -1,0 +1,3 @@
+cell.wasm_ver=0.2.20
+portal-webui_ver=0.3.4
+emcc.wasm_ver=0.3.0

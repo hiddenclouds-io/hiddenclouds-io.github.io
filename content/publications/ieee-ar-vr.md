@@ -1,0 +1,5 @@
+## Sub-Frame Spatial Streaming and Foveated Edge Perception for IEEE AR/VR Systems
+
+Hiddenclouds Research presents a distributed edge-relay and spatial perception architecture engineered for head-mounted AR/VR displays operating over heterogeneous wireless networks. By coupling browser-native WebGPU pre-processing with peer-to-peer TURN/DTLS media relays, the framework bounds motion-to-photon latency while preserving high-acuity foveal regions across rapid head-pose transitions.
+
+Our architecture embeds synchronized six-degree-of-freedom inertial telemetry and X.509 session attestation directly within real-time media transport frames, allowing decentralized CUDA and ROCm compute runners to perform dynamic scene reconstruction without centralized cloud round-trips. Extensive evaluations across multi-tenant XR workloads confirm consistent frame pacing, resilient packet-loss recovery, and deterministic thermal headroom on untethered wearable devices. [Access full paper.](http://portal.hiddenclouds.io)
