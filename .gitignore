@@ -1,0 +1,48 @@
+# Cryptographic keys, X.509 certificates, CSRs & ACME/TLS material
+*.pem
+*.key
+*.pvk
+*.der
+*.crt
+*.cer
+*.csr
+*.p12
+*.pfx
+*.jks
+*.keystore
+acme.json
+
+# Environment variables, API tokens & OAuth / Stripe secrets
+.env
+.env.*
+*.env
+*secret*
+*credential*
+*client_secret*.json
+*service_account*.json
+*service-account*.json
+.npmrc
+.netrc
+
+# Local dev configs & databases (prevent bridge/tenant DB or dev config leaks)
+dev.json
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# SSH / GPG / Temp & Backup artifacts
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.gpg
+*.asc
+*.bak
+*.tmp
+*.swp
+.DS_Store
+
+# Keep staged production packages & WASM artifacts intact
+!pkg/**
+!workers/*.wasm*

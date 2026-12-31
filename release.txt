@@ -1,0 +1,7 @@
+cell.wasm_ver=0.2.20
+portal-webui_ver=0.4.5
+emcc.wasm_ver=0.3.0
+cityknight.wasm_ver=0.0.3
+sfotraffic.wasm_ver=0.0.6
+genome.wasm_ver=0.0.2
+fujisan.wasm_ver=0.0.3
