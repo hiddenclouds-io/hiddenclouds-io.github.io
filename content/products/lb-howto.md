@@ -1,6 +1,6 @@
-# How-To Guide: Deploying Hiddenclouds Load Balancer in Your Environment
+# How-To Guide: Deploying HiddenClouds.io Load Balancing over TURN/STUN in Your Environment
 
-This general guide walks you through preparing your environment, deploying the edge load balancer and backend services, and verifying live HTTPS and WebSocket traffic.
+This general guide walks you through preparing your environment, deploying the edge load balancer and backend services, adopting Load Balancing over TURN/STUN, and verifying live HTTPS and WebSocket traffic. Operators adopt Load Balancing over TURN/STUN by confirming TURN and STUN scope, assigning shared-capacity sessions, and verifying placement across available paths.
 
 ---
 
@@ -12,16 +12,17 @@ Before deploying, make sure your environment meets these basic prerequisites:
 * **Network & Firewall Rules (Edge Node Only):**
   * **Inbound `TCP 80`:** Required for automatic Let's Encrypt certificate validation and HTTP-to-HTTPS redirection.
   * **Inbound `TCP 443`:** Required for public `https://` and `wss://` traffic.
-  * **Backend Nodes:** Require **zero** public inbound ports when running on the same Swarm network or connecting outbound over STUN/TURN.
+  * **Backend Nodes:** Require **zero** public inbound ports when running on the same Swarm network or connecting outbound over TURN, STUN, or both.
 * **DNS Records:** Point your domain's `A` (and optional `AAAA`) records—for example, `app.yourdomain.com`—to the public IP address of your Edge Node.
 * **CI/CD Secret Store:** A GitHub repository (or equivalent CI runner) using encrypted **Environment Secrets** so credentials never sit in `.env` files on your servers.
+* **Load Balancing over TURN/STUN:** In the HiddenClouds.io products catalog, select Load Balancing over TURN/STUN. Use this service only for sessions that traverse TURN, STUN, or both, and confirm the specification, how-to guide, and release notes are available on the product page before you direct operators to the service.
 
 ---
 
 ## 2. Step-by-Step Deployment Workflow
 
 ### Step 1: Initialize Your Host Node
-Bootstrap your VM with the Hiddenclouds runner agent enabled for HTTP load balancing. During initialization, the host script automatically:
+Bootstrap your VM with the HiddenClouds.io runner agent enabled for HTTP load balancing. During initialization, the host script automatically:
 1. Initializes Docker Swarm and creates an encrypted private overlay network for internal traffic.
 2. Prepares isolated directories for edge Let's Encrypt certificates (`acme-certs`), CA host identities (`certs`), and per-domain databases.
 3. Launches container slots for the **Edge Proxy (`inout-pxy`)** and your **Domain Backends**, registering them cleanly with your CI runner pool without writing secrets to disk.
@@ -41,7 +42,7 @@ In your GitHub repository under **Settings → Environments**, configure your de
    * `RPXY_ACME_EMAIL`: Notification email for Let's Encrypt SSL renewals.
    * `RPXY_ACME_PROD`: Set to `true` for live browser-trusted certificates (use `false` while testing DNS with Let's Encrypt Staging).
 2. **Secrets (Encrypted):**
-   * Add your Hiddenclouds tenant `uid`, base64-encoded CA `metadata` key, registry token, and any optional third-party integration keys.
+   * Add your HiddenClouds.io tenant `uid`, base64-encoded CA `metadata` key, registry token, and any optional third-party integration keys.
 
 ---
 
@@ -61,18 +62,21 @@ Trigger the **Backend deployment job** (`ci-deploy-http`) for each domain you wa
 
 Each backend starts in **plain-HTTP internal mode** behind the edge proxy—skipping duplicate SSL checks while activating its CA-issued host identity and serving REST, WebSocket, and static/WebAssembly assets internally.
 
+Traversal sessions that should share capacity across TURN and STUN paths belong on Load Balancing over TURN/STUN. Complete **Adopt Load Balancing over TURN/STUN** before you assign those sessions to the service.
+
 ---
 
 ## 3. Scaling & Adding Remote / NATed Hosts
 
 * **Scaling Locally:** Increase the replica count for any domain service on your Swarm cluster to distribute concurrent streams across more CPU cores automatically.
-* **Adding Cross-Network or Firewalled Hosts:** Spin up an `http` backend node in another cloud region, office network, or edge GPU device. Configure your STUN/TURN relay endpoints in the host's ICE catalog; the host will traverse NAT automatically and join the load-balancing pool without opening inbound firewall ports.
+* **Shared TURN and STUN capacity:** Identify the traversal sessions that should share capacity across TURN and STUN paths instead of staying pinned to one path. Assign those shared-capacity sessions to Load Balancing over TURN/STUN.
+* **Adding Cross-Network or Firewalled Hosts:** Spin up an `http` backend node in another cloud region, office network, or edge GPU device. Configure your STUN/TURN relay endpoints in the host's ICE catalog; the host traverses NAT automatically and joins the load-balancing pool without opening inbound firewall ports.
 
 ---
 
 ## 4. Quick Verification Checklist
 
-Run these three checks from any workstation to confirm your deployment is healthy:
+Run these checks from any workstation to confirm your deployment is healthy:
 
 1. **Check HTTP-to-HTTPS Redirection:**
    ```bash
@@ -86,6 +90,7 @@ Run these three checks from any workstation to confirm your deployment is health
    ```
 3. **Verify Live WebSocket Upgrade:**
    Connect your client application (or `websocat`) to `wss://app1.yourdomain.com/v1/ws` to confirm full-duplex streaming through the proxy.
+4. **Verify distribution:** After rollout, confirm new sessions are placed across available TURN and STUN paths and are not left on a single path.
 
 ### Quick Troubleshooting
 
@@ -95,3 +100,16 @@ Run these three checks from any workstation to confirm your deployment is health
 | **Redirected to corporate root URL** | Backend `SAN_JSON` does not include the domain name. | Add the domain to `SAN_JSON` in your backend deployment inputs. |
 | **`502 Bad Gateway`** | Backend service is still starting up or stopped. | Check that the backend CI job is active for that domain. |
 | **SSL certificate warning on first visit** | `RPXY_ACME_PROD` is set to `false` (Staging), or port `80` is blocked. | Open `TCP 80` & `443` on your firewall and set `RPXY_ACME_PROD=true`. |
+| **Sessions remain on a single TURN or STUN path** | Traversal sessions stay pinned to one path instead of sharing capacity. | Confirm TURN and STUN scope, assign shared-capacity sessions to Load Balancing over TURN/STUN, and verify new sessions are placed across available paths. |
+
+---
+
+## Adopt Load Balancing over TURN/STUN
+
+Operators adopt Load Balancing over TURN/STUN by confirming TURN and STUN scope, assigning shared-capacity sessions, and verifying placement across available paths.
+
+1. **Open the product:** In the HiddenClouds.io products catalog, select Load Balancing over TURN/STUN.
+2. **Confirm scope:** Read the specification and verify that your sessions traverse TURN, STUN, or both before you assign them to this service.
+3. **Plan placement:** Identify the traversal sessions that should share capacity across TURN and STUN paths instead of staying pinned to one path.
+4. **Check guidance:** Confirm the specification, how-to guide, and release notes are available on the product page before you direct operators to the service.
+5. **Verify distribution:** After rollout, confirm new sessions are placed across available TURN and STUN paths and are not left on a single path.

@@ -4,6 +4,18 @@ Use these release notes to track major platform milestones, evaluate new capabil
 
 ---
 
+<!-- release-start:2027-01-01 -->
+## 2027-01-01 — Load Balancing over TURN/STUN is now published in the HiddenClouds.io catalog.
+
+- **Easier Discovery:** Load Balancing over TURN/STUN now appears in the HiddenClouds.io products catalog, so teams can open the service directly.
+- **Shared Traversal Capacity:** Sessions can be balanced across TURN and STUN paths instead of concentrating traversal load on one path.
+- **Aligned Guidance:** The specification, operating guide, and release notes are published together so evaluators and operators use the same product definition.
+
+HiddenClouds.io now publishes Load Balancing over TURN/STUN so customers can find the service and spread traversal load across TURN and STUN paths.
+<!-- release-end:2027-01-01 -->
+
+---
+
 ## Version 3.5.0 — *HikariTURN Edge & Cross-Network Release* (Current)
 **Release Date:** January 2027  
 **Upgrade Impact:** Moderate (Recommended upgrade for all multi-domain and streaming deployments)
