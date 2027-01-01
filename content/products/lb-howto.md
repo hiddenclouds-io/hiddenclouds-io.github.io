@@ -1,6 +1,6 @@
 # How-To Guide: Deploying HiddenClouds.io Load Balancing over TURN/STUN in Your Environment
 
-This general guide walks you through preparing your environment, deploying the edge load balancer and backend services, adopting Load Balancing over TURN/STUN, and verifying live HTTPS and WebSocket traffic. Operators adopt Load Balancing over TURN/STUN by confirming TURN and STUN scope, assigning shared-capacity sessions, and verifying placement across available paths.
+This general guide walks you through preparing your environment, deploying the edge load balancer and backend services, adopting Load Balancing over TURN/STUN, and verifying live HTTPS and WebSocket traffic. Operators find Load Balancing over TURN/STUN in the HiddenClouds.io products listing, confirm it matches their TURN and STUN traffic, and verify a session completes without pinning an endpoint.
 
 ---
 
@@ -15,7 +15,7 @@ Before deploying, make sure your environment meets these basic prerequisites:
   * **Backend Nodes:** Require **zero** public inbound ports when running on the same Swarm network or connecting outbound over TURN, STUN, or both.
 * **DNS Records:** Point your domain's `A` (and optional `AAAA`) records—for example, `app.yourdomain.com`—to the public IP address of your Edge Node.
 * **CI/CD Secret Store:** A GitHub repository (or equivalent CI runner) using encrypted **Environment Secrets** so credentials never sit in `.env` files on your servers.
-* **Load Balancing over TURN/STUN:** In the HiddenClouds.io products catalog, select Load Balancing over TURN/STUN. Use this service only for sessions that traverse TURN, STUN, or both, and confirm the specification, how-to guide, and release notes are available on the product page before you direct operators to the service.
+* **Load Balancing over TURN/STUN:** In the HiddenClouds.io products listing, select Load Balancing over TURN/STUN. Check that the traffic you want balanced uses TURN relay, STUN discovery, or both, and use Load Balancing over TURN/STUN as the serving product for that traffic instead of directing clients to one fixed path. Confirm the specification, how-to guide, and release notes are available on the product page before you direct operators to the service.
 
 ---
 
@@ -62,14 +62,14 @@ Trigger the **Backend deployment job** (`ci-deploy-http`) for each domain you wa
 
 Each backend starts in **plain-HTTP internal mode** behind the edge proxy—skipping duplicate SSL checks while activating its CA-issued host identity and serving REST, WebSocket, and static/WebAssembly assets internally.
 
-Traversal sessions that should share capacity across TURN and STUN paths belong on Load Balancing over TURN/STUN. Complete **Adopt Load Balancing over TURN/STUN** before you assign those sessions to the service.
+Traversal sessions that should share capacity across TURN and STUN paths belong on Load Balancing over TURN/STUN. Select and confirm the service, then complete **Adopt Load Balancing over TURN/STUN** so that traffic uses the service as the serving product instead of one fixed path.
 
 ---
 
 ## 3. Scaling & Adding Remote / NATed Hosts
 
 * **Scaling Locally:** Increase the replica count for any domain service on your Swarm cluster to distribute concurrent streams across more CPU cores automatically.
-* **Shared TURN and STUN capacity:** Identify the traversal sessions that should share capacity across TURN and STUN paths instead of staying pinned to one path. Assign those shared-capacity sessions to Load Balancing over TURN/STUN.
+* **Shared TURN and STUN capacity:** Check that the traffic you want balanced uses TURN relay, STUN discovery, or both. Identify the traversal sessions that should share capacity across TURN and STUN paths instead of staying pinned to one path. Use Load Balancing over TURN/STUN as the serving product for that traffic instead of directing clients to one fixed path.
 * **Adding Cross-Network or Firewalled Hosts:** Spin up an `http` backend node in another cloud region, office network, or edge GPU device. Configure your STUN/TURN relay endpoints in the host's ICE catalog; the host traverses NAT automatically and joins the load-balancing pool without opening inbound firewall ports.
 
 ---
@@ -90,7 +90,8 @@ Run these checks from any workstation to confirm your deployment is healthy:
    ```
 3. **Verify Live WebSocket Upgrade:**
    Connect your client application (or `websocat`) to `wss://app1.yourdomain.com/v1/ws` to confirm full-duplex streaming through the proxy.
-4. **Verify distribution:** After rollout, confirm new sessions are placed across available TURN and STUN paths and are not left on a single path.
+4. **Verify the session:** Complete a test TURN or STUN session through Load Balancing over TURN/STUN and confirm it succeeds without manual endpoint selection. The session completes without pinning an endpoint.
+5. **Verify distribution:** After rollout, confirm new sessions are placed across available TURN and STUN paths and are not left on a single path.
 
 ### Quick Troubleshooting
 
@@ -100,16 +101,19 @@ Run these checks from any workstation to confirm your deployment is healthy:
 | **Redirected to corporate root URL** | Backend `SAN_JSON` does not include the domain name. | Add the domain to `SAN_JSON` in your backend deployment inputs. |
 | **`502 Bad Gateway`** | Backend service is still starting up or stopped. | Check that the backend CI job is active for that domain. |
 | **SSL certificate warning on first visit** | `RPXY_ACME_PROD` is set to `false` (Staging), or port `80` is blocked. | Open `TCP 80` & `443` on your firewall and set `RPXY_ACME_PROD=true`. |
-| **Sessions remain on a single TURN or STUN path** | Traversal sessions stay pinned to one path instead of sharing capacity. | Confirm TURN and STUN scope, assign shared-capacity sessions to Load Balancing over TURN/STUN, and verify new sessions are placed across available paths. |
+| **Sessions remain on a single TURN or STUN path** | Traversal sessions stay pinned to one path, or clients still select an endpoint manually. | Confirm the traffic uses TURN relay, STUN discovery, or both, adopt Load Balancing over TURN/STUN as the serving product instead of one fixed path, and verify a test session succeeds without manual endpoint selection. |
 
 ---
 
 ## Adopt Load Balancing over TURN/STUN
 
-Operators adopt Load Balancing over TURN/STUN by confirming TURN and STUN scope, assigning shared-capacity sessions, and verifying placement across available paths.
+Operators find Load Balancing over TURN/STUN in the HiddenClouds.io products listing, confirm it matches their TURN and STUN traffic, and verify a session completes without pinning an endpoint.
 
-1. **Open the product:** In the HiddenClouds.io products catalog, select Load Balancing over TURN/STUN.
-2. **Confirm scope:** Read the specification and verify that your sessions traverse TURN, STUN, or both before you assign them to this service.
-3. **Plan placement:** Identify the traversal sessions that should share capacity across TURN and STUN paths instead of staying pinned to one path.
-4. **Check guidance:** Confirm the specification, how-to guide, and release notes are available on the product page before you direct operators to the service.
-5. **Verify distribution:** After rollout, confirm new sessions are placed across available TURN and STUN paths and are not left on a single path.
+Select and confirm Load Balancing over TURN/STUN before you direct that traffic to the service.
+
+1. **Open the product:** In the HiddenClouds.io products listing, select Load Balancing over TURN/STUN.
+2. **Confirm protocol fit:** Check that the traffic you want balanced uses TURN relay, STUN discovery, or both.
+3. **Adopt the service:** Use Load Balancing over TURN/STUN as the serving product for that traffic instead of directing clients to one fixed path.
+4. **Verify the session:** Complete a test TURN or STUN session through the service and confirm it succeeds without manual endpoint selection.
+
+After you adopt the service, confirm the specification, how-to guide, and release notes are available on the product page before you direct operators to the service. Identify traversal sessions that should share capacity across TURN and STUN paths instead of staying pinned to one path, and confirm new sessions are placed across available paths.

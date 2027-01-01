@@ -5,13 +5,13 @@ Use these release notes to track major platform milestones, evaluate new capabil
 ---
 
 <!-- release-start:2027-01-01 -->
-## 2027-01-01 — Load Balancing over TURN/STUN is now published in the HiddenClouds.io catalog.
+## 2027-01-01 — HiddenClouds.io now lists Load Balancing over TURN/STUN in the product catalog.
 
-- **Easier Discovery:** Load Balancing over TURN/STUN now appears in the HiddenClouds.io products catalog, so teams can open the service directly.
-- **Shared Traversal Capacity:** Sessions can be balanced across TURN and STUN paths instead of concentrating traversal load on one path.
-- **Aligned Guidance:** The specification, operating guide, and release notes are published together so evaluators and operators use the same product definition.
+- **Easier discovery:** Load Balancing over TURN/STUN appears in the HiddenClouds.io products listing, so teams can find the service directly.
+- **Shared reference:** Specification, operating guidance, and release notes are published together so architects and operators use the same description of the service.
+- **Balanced paths:** The service is offered so clients can rely on HiddenClouds.io to spread TURN and STUN traffic instead of pinning every session to one path.
 
-HiddenClouds.io now publishes Load Balancing over TURN/STUN so customers can find the service and spread traversal load across TURN and STUN paths.
+Load Balancing over TURN/STUN is now a discoverable HiddenClouds.io product with published guidance. Customers can evaluate it as the service that balances TURN and STUN paths.
 <!-- release-end:2027-01-01 -->
 
 ---
